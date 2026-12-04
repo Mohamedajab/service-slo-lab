@@ -35,7 +35,7 @@ Each line must be valid JSON with:
 Rules enforced by the loader:
 
 - `status` must be convertible to an integer;
-- `latency_ms` must be convertible to a number;
+- `latency_ms` must be convertible to a finite number (`NaN` and infinity are rejected);
 - latency cannot be negative;
 - an empty input file is rejected;
 - the first malformed line stops the run with its line number.
