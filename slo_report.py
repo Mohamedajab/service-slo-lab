@@ -23,6 +23,8 @@ def load(path: Path) -> list[dict]:
             status, latency = int(sample["status"]), float(sample["latency_ms"])
         except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
             raise ValueError(f"invalid sample on line {number}") from error
+        if not math.isfinite(latency):
+            raise ValueError(f"non-finite latency on line {number}")
         if latency < 0:
             raise ValueError(f"negative latency on line {number}")
         samples.append({"status": status, "latency_ms": latency})
@@ -32,8 +34,9 @@ def load(path: Path) -> list[dict]:
 
 
 def report(samples: list[dict], availability_target=0.99, latency_target_ms=500) -> dict:
-    if not 0 < availability_target <= 1 or latency_target_ms <= 0:
-        raise ValueError("targets must be positive; availability cannot exceed 1")
+    if (not 0 < availability_target <= 1 or not math.isfinite(latency_target_ms)
+            or latency_target_ms <= 0):
+        raise ValueError("targets must be finite and positive; availability cannot exceed 1")
     good = sum(200 <= row["status"] < 500 for row in samples)
     failures = len(samples) - good
     allowed = math.floor(len(samples) * (1 - availability_target))
